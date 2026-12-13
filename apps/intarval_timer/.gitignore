@@ -1,0 +1,4 @@
+# ビルド成果物と個人設定はコミットしない（配布用は IntervalTimer.zip）
+IntervalTimer.exe
+IntervalTimer.settings.txt
+IntervalTimer.error.log

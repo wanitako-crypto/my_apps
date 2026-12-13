@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>インターバルタイマー（Windows）ダウンロード</title>
+  <meta name="description" content="ゲームや動画の最中でも止まらない、Windows 用のインターバルタイマー。インストール不要・無料。">
+  <link rel="icon" href="./icon.png">
+  <style>
+    :root {
+      --bg: #1e2128;
+      --panel: #252932;
+      --panel-2: #2b303a;
+      --line: rgba(255,255,255,.08);
+      --text: #f4f6fa;
+      --dim: #969daa;
+      --faint: #767d8a;
+      --teal: #4fd1c5;
+      --amber: #f6ad55;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+      background:
+        radial-gradient(ellipse 60% 40% at 15% 0%, rgba(79,209,197,.10), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 90% 10%, rgba(246,173,85,.08), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+    a { color: var(--teal); }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 22px 18px 70px; }
+
+    .back {
+      display: inline-flex; gap: 6px; align-items: center;
+      padding: 7px 14px; border-radius: 999px;
+      color: var(--dim); text-decoration: none; font-size: 14px;
+      border: 1px solid var(--line);
+    }
+    .back:hover { color: var(--text); background: rgba(255,255,255,.05); }
+
+    /* ヒーロー */
+    .hero {
+      display: grid; grid-template-columns: 1fr 1.1fr; gap: 36px; align-items: center;
+      margin: 40px 0 56px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img { width: 64px; height: 64px; }
+    .brand .tag { font-size: 13px; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; }
+    h1 { margin: 18px 0 10px; font-size: clamp(28px, 3.9vw, 38px); white-space: nowrap; line-height: 1.25; font-weight: 700; }
+    h1 small { display: block; font-size: .45em; color: var(--dim); font-weight: 400; letter-spacing: .04em; margin-top: 6px; }
+    .lead { color: #c6cbd5; margin: 0 0 26px; }
+
+    .dl {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 14px 28px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--teal), #38b2ac);
+      color: #10302d; font-weight: 700; font-size: 17px; text-decoration: none;
+      box-shadow: 0 8px 26px rgba(79,209,197,.28);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .dl:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(79,209,197,.38); }
+    .dl svg { width: 20px; height: 20px; }
+    .meta { margin-top: 12px; font-size: 13px; color: var(--faint); }
+    .meta span + span::before { content: "・"; }
+
+    /* アプリの見た目（デモ） */
+    .win {
+      border-radius: 12px; overflow: hidden; background: var(--bg);
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: 0 30px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.3);
+      user-select: none; cursor: pointer;
+    }
+    .titlebar {
+      display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px;
+      background: #f3f3f3; color: #222; font-size: 12px;
+    }
+    .titlebar img { width: 16px; height: 16px; }
+    .titlebar .ctl { margin-left: auto; display: flex; gap: 22px; color: #555; letter-spacing: .1em; }
+    .screen { padding: 20px 22px 14px; position: relative; }
+    .gear { position: absolute; top: 12px; right: 14px; width: 18px; height: 18px; color: var(--faint); }
+    .row { padding: 8px 0 14px; transition: opacity .5s; }
+    .row + .row { margin-top: 6px; }
+    .row .name { font-size: 12px; color: var(--faint); letter-spacing: .06em; }
+    .row .time {
+      font-variant-numeric: tabular-nums; font-family: "Segoe UI", sans-serif;
+      font-size: clamp(26px, 4.4vw, 40px); font-weight: 600; letter-spacing: .02em; color: var(--dim);
+      transition: color .5s, text-shadow .5s;
+    }
+    .row .time i { font-style: normal; font-size: .45em; color: var(--faint); margin: 0 .35em 0 .15em; font-weight: 400; }
+    .bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.06); overflow: hidden; margin-top: 6px; }
+    .bar b { display: block; height: 100%; border-radius: 6px; width: 100%; opacity: .45; transition: opacity .5s, box-shadow .5s; }
+    .r1 .bar b { background: var(--teal); }
+    .r2 .bar b { background: var(--amber); }
+    .row.on .time { color: var(--text); }
+    .row.on .bar b { opacity: 1; }
+    .r1.on .bar b { box-shadow: 0 0 12px rgba(79,209,197,.55); }
+    .r2.on .bar b { box-shadow: 0 0 12px rgba(246,173,85,.55); }
+    .row:not(.on) { opacity: .7; }
+    .hint { font-size: 11px; color: var(--faint); text-align: center; margin-top: 8px; }
+    .hint .paused { color: var(--amber); }
+    .mini-note { text-align: center; font-size: 12px; color: var(--faint); margin-top: 10px; }
+
+    /* セクション */
+    section { margin-top: 46px; }
+    h2 { font-size: 22px; margin: 0 0 16px; display: flex; align-items: center; gap: 10px; }
+    h2::before { content: ""; width: 6px; height: 22px; border-radius: 3px; background: linear-gradient(var(--teal), var(--amber)); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; color: #c0c6d0; font-size: 14px; }
+    .card .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+
+    ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+    ol.steps li {
+      counter-increment: s; position: relative; padding: 14px 18px 14px 58px; margin-bottom: 10px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: #c6cbd5;
+    }
+    ol.steps li::before {
+      content: counter(s); position: absolute; left: 16px; top: 13px;
+      width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--panel-2); color: var(--teal); font-weight: 700; font-size: 14px;
+    }
+    kbd {
+      font-family: inherit; font-size: .85em; padding: 1px 7px; border-radius: 5px;
+      background: var(--panel-2); border: 1px solid rgba(255,255,255,.15); border-bottom-width: 2px;
+    }
+    .warn {
+      background: rgba(246,173,85,.08); border: 1px solid rgba(246,173,85,.35);
+      border-radius: 14px; padding: 18px 20px; color: #e8dccb;
+    }
+    .warn strong { color: var(--amber); }
+    .smart { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; font-size: 14px; }
+    .smart span { padding: 4px 12px; border-radius: 6px; background: #0b5394; color: #fff; }
+    .smart span.plain { background: transparent; color: var(--dim); padding: 0; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--dim); font-weight: 400; width: 30%; white-space: nowrap; }
+    code { font-family: Consolas, Menlo, monospace; font-size: .92em; background: var(--panel-2); padding: 1px 6px; border-radius: 4px; }
+
+    footer { margin-top: 60px; text-align: center; color: var(--faint); font-size: 13px; }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; gap: 28px; margin-top: 26px; }
+      th { width: 36%; white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) { .dl { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/">← ryukaao.vercel.app</a>
+
+    <div class="hero">
+      <div>
+        <div class="brand">
+          <img src="./icon.png" alt="">
+          <span class="tag">Windows App · Free</span>
+        </div>
+        <h1>インターバルタイマー<small>Interval Timer for Windows</small></h1>
+        <p class="lead">ゲームや動画の最中でも止まらない、2段のインターバルタイマー。作業 → 休憩 → 作業 … を自動でくり返し、画面の端には細いミニメーターを重ねて表示できます。</p>
+        <a class="dl" href="./IntervalTimer.zip" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          ダウンロード（zip）
+        </a>
+        <div class="meta"><span>IntervalTimer.zip</span><span>約 40 KB</span><span>Windows 10 / 11</span><span>インストール不要</span></div>
+      </div>
+
+      <div>
+        <div class="win" id="demo" title="クリックで再生／一時停止">
+          <div class="titlebar"><img src="./icon.png" alt=""><span id="wtitle">インターバルタイマー</span><span class="ctl">— ▢ ✕</span></div>
+          <div class="screen">
+            <svg class="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+            <div class="row r1 on"><div class="name">タイマー 1</div><div class="time" id="t1"></div><div class="bar"><b id="b1"></b></div></div>
+            <div class="row r2"><div class="name">タイマー 2</div><div class="time" id="t2"></div><div class="bar"><b id="b2"></b></div></div>
+            <div class="hint" id="hint">クリック / Space で再生・一時停止　｜　数字の上でホイール</div>
+          </div>
+        </div>
+        <div class="mini-note">↑ 動きのイメージ（ブラウザ上のデモ。実際は 25分 / 5分 など自由に設定）</div>
+      </div>
+    </div>
+
+    <section>
+      <h2>特徴</h2>
+      <div class="grid">
+        <div class="card"><h3>止まらない</h3><p>普通の Windows アプリなので、ブラウザを最大化してもゲーム中でも時間がずれません。</p></div>
+        <div class="card"><h3><span class="dot" style="background:var(--teal)"></span>2段のインターバル</h3><p>タイマー1 → アラーム → タイマー2 → アラーム … を自動でくり返し。タイマー2を 0 秒にすれば普通のタイマーに。</p></div>
+        <div class="card"><h3><span class="dot" style="background:var(--amber)"></span>ミニメーター</h3><p>画面の上端／下端に細いメーターを常に手前で表示。半透明でクリックは下のウィンドウに通り抜けるので、ゲームの邪魔をしません。</p></div>
+        <div class="card"><h3>アラームを選べる</h3><p>内蔵音（チャイム・ベル・ピピピ・マリンバ・やさしい）か、手持ちの wav / mp3。音量・回数・長さも設定できます。</p></div>
+        <div class="card"><h3>シンプルな操作</h3><p>クリックか <kbd>Space</kbd> で再生・一時停止。数字の上でホイールを回して時間を合わせるだけ。</p></div>
+        <div class="card"><h3>軽くて身軽</h3><p>exe 1つ・約 100 KB。インストール不要で、設定は exe の隣のテキストファイルに保存されます。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>使い方</h2>
+      <ol class="steps">
+        <li>上のボタンから <code>IntervalTimer.zip</code> をダウンロードし、デスクトップやドキュメントなど好きな場所に展開します（Program Files の中は避けてください）。</li>
+        <li><code>IntervalTimer.exe</code> をダブルクリックして起動します。</li>
+        <li>数字の上でホイールを回して時間を合わせます（h・m は ±1、s は ±10）。</li>
+        <li>画面をクリックするか <kbd>Space</kbd> でスタート。もう一度押すと一時停止です。右上の歯車からアラーム音やミニメーターを設定できます。</li>
+      </ol>
+    </section>
+
+    <section>
+      <div class="warn">
+        <strong>「Windows によって PC が保護されました」と表示されたら</strong><br>
+        個人が作った署名なしのアプリなので、初回起動時に SmartScreen の青い画面が出ることがあります。ウイルスではありません。次の順に押すと起動できます。
+        <div class="smart"><span>詳細情報</span><span class="plain">→</span><span>実行</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>動作環境とアンインストール</h2>
+      <table>
+        <tr><th>OS</th><td>Windows 10 / 11（64bit・32bit）</td></tr>
+        <tr><th>必要なもの</th><td>.NET Framework 4.8（Windows 10 May 2019 Update 以降と Windows 11 には最初から入っています）</td></tr>
+        <tr><th>保存されるファイル</th><td>exe と同じフォルダに <code>IntervalTimer.settings.txt</code>（タイマーの値・音・ウィンドウ位置など）</td></tr>
+        <tr><th>アンインストール</th><td>展開したフォルダごと削除するだけです。レジストリは使いません。</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>ソースコード</h2>
+      <p style="color:#c0c6d0;margin:0">C# + WinForms で書かれています。Visual Studio などは不要で、Windows に最初から入っている <code>csc.exe</code> を使って <code>build.bat</code> をダブルクリックすると exe ができます。<br>
+      → <a href="https://github.com/wanitako-crypto/my_apps/tree/main/apps/intarval_timer" target="_blank" rel="noopener noreferrer">GitHub でソースを見る</a></p>
+    </section>
+
+    <footer>© ryukaao · <a href="/">ryukaao.vercel.app</a></footer>
+  </div>
+
+  <script>
+    // ブラウザ上の動きのイメージ（実際のアプリとは別物の簡易デモ）
+    (function () {
+      var LEN = [25, 8];               // デモは秒で短く回す（表示は 25分 / 5分 風）
+      var SHOW = [25 * 60, 5 * 60];    // 表示上の長さ（秒）
+      var active = 0, start = performance.now(), running = true, pausedAt = 0;
+      var t = [document.getElementById('t1'), document.getElementById('t2')];
+      var b = [document.getElementById('b1'), document.getElementById('b2')];
+      var rows = document.querySelectorAll('.row');
+      var hint = document.getElementById('hint');
+      var title = document.getElementById('wtitle');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function fmt(s) {
+        s = Math.max(0, Math.ceil(s));
+        var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+        function p(n) { return (n < 10 ? '0' : '') + n; }
+        return p(h) + '<i>h</i>' + p(m) + '<i>m</i>' + p(ss) + '<i>s</i>';
+      }
+      function frac(i, now) {
+        if (i !== active) return 1;
+        var el = ((running ? now : pausedAt) - start) / 1000;
+        return Math.max(0, 1 - el / LEN[i]);
+      }
+      function draw(now) {
+        if (running && frac(active, now) <= 0) {
+          active = 1 - active; start = now;
+          rows[0].classList.toggle('on', active === 0);
+          rows[1].classList.toggle('on', active === 1);
+        }
+        for (var i = 0; i < 2; i++) {
+          var f = frac(i, now);
+          b[i].style.width = (f * 100) + '%';
+          t[i].innerHTML = fmt(f * SHOW[i]);
+        }
+        title.textContent = (running ? '' : '(一時停止) ') + 'タイマー' + (active + 1) + ' - インターバルタイマー';
+        if (running && !reduce) requestAnimationFrame(draw);
+      }
+      document.getElementById('demo').addEventListener('click', function () {
+        var now = performance.now();
+        if (running) { running = false; pausedAt = now; hint.innerHTML = '<span class="paused">一時停止中</span>　｜　クリックで再開'; }
+        else { start += now - pausedAt; running = true; hint.textContent = 'クリック / Space で再生・一時停止　｜　数字の上でホイール'; }
+        requestAnimationFrame(draw);
+      });
+      if (reduce) { running = false; pausedAt = start; }
+      requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+</html>
